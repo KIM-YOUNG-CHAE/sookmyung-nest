@@ -22,3 +22,5 @@ COPY --from=builder /app/prisma ./prisma
 
 EXPOSE 10000
 CMD ["node", "dist/main.js"]
+
+
