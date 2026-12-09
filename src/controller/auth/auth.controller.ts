@@ -19,7 +19,7 @@ export class AuthController {
     ) { ; }
 
     // http://localhost:10000/auth/login
-    @ApiOperation({ summary: "로그인" })
+    @ApiOperation({ summary: "로그인 " }) 
     @Post("login")
     @UseGuards(LocalAuthGuard) // 요청을 가로챔
     async login(
