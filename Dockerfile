@@ -5,21 +5,17 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY . . 
-RUN npx prisma generate
+COPY . .
 RUN npm run build
 
-FROM node:24-alpine AS runner
+FROM node:24-alpine
 
 WORKDIR /app
-ENV NODE_ENV=production
-ENV PORT=10000
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm ci --production
 
-COPY --from=builder /app/dist ./dist 
-COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/dist ./dist
 
 EXPOSE 10000
 CMD ["node", "dist/main.js"]
