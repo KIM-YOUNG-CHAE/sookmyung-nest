@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Member {
+  id              Int      @id @default(autoincrement())
+  memberEmail     String
+  memberName      String
+  memberAge       Int?
+  memberPhone     String?
+  memberCreatedAt DateTime @default(now())
+
+  socials AuthAccount[]
+  boards Board[]
+  schedules AcademicSchedule[]
+
+  @@map("tbl_member")
+}
+
+model AuthAccount {
+  id               Int          @id @default(autoincrement())
+  memberProvider   AuthProvider
+  memberProviderId String?
+  memberPassword   String?
+  memberId         Int
+  member           Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@map("tbl_auth_account")
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+  KAKAO
+  NAVER
+}
+
+
+enum BoardType {
+  NOTICE
+  NEWS
+  GALLERY
+  FAQ
+}
+
+model Board {
+  id            Int       @id @default(autoincrement())
+  boardType     BoardType
+  title         String
+  content       String    @db.Text
+  writer        String
+  topNoticeYn   Boolean   @default(false)
+  noticeStartDt String?
+  noticeEndDt   String?
+  category      String?
+  fileUrl       String?
+  thumbUrl      String?
+  memberId      Int
+  member        Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  viewCount     Int       @default(0)
+
+  @@map("tbl_board")
+}
+
+model AcademicSchedule {
+  id          Int      @id @default(autoincrement())
+  title       String
+  content     String?  @db.Text
+  startDate   String
+  endDate     String?
+  category    String?
+  memberId    Int
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("tbl_academic_schedule")
+}
