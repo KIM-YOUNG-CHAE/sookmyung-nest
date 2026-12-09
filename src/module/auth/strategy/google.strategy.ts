@@ -10,17 +10,20 @@ export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
 
     constructor(
         private readonly configService: ConfigService
-    ){
+    ) {
+        const rawCallbackUrl = configService.get<string>("GOOGLE_CALLBACK_URL");
+        const callbackURL = (rawCallbackUrl ? rawCallbackUrl : "").replace(/"/g, "").trim();
+
         super({
             clientID: configService.get<string>("GOOGLE_CLIENT_ID")!,
-            clientSecret:configService.get<string>("GOOGLE_CLIENT_SECRET")!,
-            callbackURL:configService.get<string>("GOOGLE_CALLBACK_URL")!,
+            clientSecret: configService.get<string>("GOOGLE_CLIENT_SECRET")!,
+            callbackURL,
             scope: ["email", "profile"]
-        })
+        });
     }
 
-    async validate(accessToken: string, refreshToken: string, profile: any, done: VerifyCallback){
-        const {name, emails} = profile;
+    async validate(accessToken: string, refreshToken: string, profile: any, done: VerifyCallback) {
+        const { name, emails } = profile;
         const socialMember: OauthLoginDTO = {
             memberEmail: emails[0].value,
             memberName: name.familyName + name.givenName,

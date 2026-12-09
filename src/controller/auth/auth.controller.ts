@@ -129,10 +129,10 @@ export class AuthController {
                 sameSite: "lax"
             })
 
-            return res.redirect("http://localhost:3000/")
+            return res.redirect("http://kyc-sookmyung.duckdns.org/")
         }
 
-        return res.redirect("http://localhost:3000/auth/merge")
+        return res.redirect("http://kyc-sookmyung.duckdns.org/auth/merge")
     }
 
     // 카카오 로그인
@@ -165,10 +165,10 @@ export class AuthController {
                 sameSite: "lax"
             })
 
-            return res.redirect("http://localhost:3000/")
+            return res.redirect("http://kyc-sookmyung.duckdns.org/")
         }
 
-        return res.redirect("http://localhost:3000/auth/merge")
+        return res.redirect("http://kyc-sookmyung.duckdns.org/auth/merge")
     }
 
     
@@ -201,10 +201,10 @@ export class AuthController {
                 sameSite: "lax"
             })
 
-            return res.redirect("http://localhost:3000/")
+            return res.redirect("http://kyc-sookmyung.duckdns.org/")
         }
 
-        return res.redirect("http://localhost:3000/auth/merge")
+        return res.redirect("http://kyc-sookmyung.duckdns.org/auth/merge")
     }
 
 
