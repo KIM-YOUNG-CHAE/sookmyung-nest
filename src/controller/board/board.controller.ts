@@ -189,7 +189,7 @@ export class BoardController {
 
         const mimeType = file.mimetype ? file.mimetype : "";
         if (!mimeType.startsWith("image/")) {
-            throw new BadRequestException("이미지 파일만 업로드할 수 있습니다.");
+            throw new BadRequestException("이미지 파일만 업로드할 수 있습니다..");
         }
 
         const safeFolder = ALLOWED_FOLDERS.has(folder) ? folder : "gallery";
