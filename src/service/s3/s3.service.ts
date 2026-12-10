@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, BadRequestException } from "@nestjs/common";
 import {
     S3Client,
     PutObjectCommand,
@@ -11,6 +11,10 @@ import dayjs from "dayjs";
 import { extname, basename } from "path";
 import { v4 as uuidv4 } from "uuid";
 import sharp from "sharp";
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ALLOWED_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
+const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 @Injectable()
 export class S3Service {
@@ -39,9 +43,25 @@ export class S3Service {
 
     // 파일 업로드
     async uploadFile(file: MulterFile, folder: string) {
+        if (!file) {
+            throw new BadRequestException("업로드할 파일이 없습니다.");
+        }
+
+        const fileSize = typeof file.size === "number" ? file.size : file.buffer?.length;
+        if (typeof fileSize === "number" && fileSize > MAX_FILE_SIZE) {
+            throw new BadRequestException("파일 크기는 5MB 이하만 업로드할 수 있습니다.");
+        }
+
+        const fileExt = extname(file.originalname).toLowerCase(); // .jpg, .png 등 확장자명만때옴
+        const isValidExt = ALLOWED_EXTENSIONS.has(fileExt);
+        const isValidMime = ALLOWED_MIME_TYPES.has(file.mimetype);
+
+        if (!isValidExt || !isValidMime) {
+            throw new BadRequestException("jpg, jpeg, png, webp 이미지 파일만 업로드할 수 있습니다.");
+        }
+
         const now = dayjs();
         const datePath = now.format("YYYY/MM/DD"); // 2026/11/03
-        const fileExt = extname(file.originalname); // .jpg, .png 등 확장자명만때옴
         const nameWithoutExt = basename(file.originalname, fileExt); // 확장자명 앞에 진짜 이름만 떄옴 "test".png -> test만때옴
         const uniqueId = uuidv4();
         // 최종 파일 이름
@@ -91,7 +111,6 @@ export class S3Service {
             thumbnailUrl: thumbnailUrl,
         };
     }
-
     // S3 URL에서 객체 Key 추출
     private extractKeyFromUrl(url?: string | null): string | null {
         if (!url) return null;

@@ -1,4 +1,19 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, Req, UnauthorizedException, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
+import {
+    BadRequestException,
+    Body,
+    Controller,
+    Delete,
+    Get,
+    Param,
+    ParseIntPipe,
+    Post,
+    Put,
+    Query,
+    Req,
+    UnauthorizedException,
+    UploadedFile,
+    UseInterceptors,
+} from "@nestjs/common";
 import { ApiBody, ApiConsumes, ApiOperation, ApiQuery } from "@nestjs/swagger";
 import type { AuthRequest } from "../../type/auth.type.js";
 import { JwtTokenService } from "../../service/jwt/jwtToken.service.js";
@@ -10,6 +25,10 @@ import { S3Service } from "../../service/s3/s3.service.js";
 import { FileInterceptor } from "@nestjs/platform-express";
 import type { MulterFile } from "../../domain/dto/member.dto.js";
 
+const MAX_UPLOAD_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_PER_PAGE = 50;
+const ALLOWED_FOLDERS = new Set(["gallery", "news", "notice"]);
+
 @Controller("boards")
 export class BoardController {
     constructor(
@@ -20,7 +39,7 @@ export class BoardController {
 
     // 쿠키의 accessToken으로 로그인한 memberId 추출
     private async getMemberIdFromRequest(req: AuthRequest): Promise<number> {
-        const accessToken = req.cookies?.accessToken;
+        const accessToken = req.cookies ? req.cookies.accessToken : undefined;
         if (!accessToken) {
             throw new UnauthorizedException("로그인이 필요합니다.");
         }
@@ -63,11 +82,15 @@ export class BoardController {
         @Query("keyword") keyword?: string,
         @Query("category") category?: string,
     ) {
-        const targetBoardType = boardType ?? BoardType.NOTICE;
+        const targetBoardType = boardType ? boardType : BoardType.NOTICE;
+        const safePage = Number(page) > 0 ? Number(page) : 1;
+        const rawPerPage = Number(perPage) > 0 ? Number(perPage) : 10;
+        const safePerPage = rawPerPage > MAX_PER_PAGE ? MAX_PER_PAGE : rawPerPage;
+
         const result = await this.boardService.getBoards(
             targetBoardType,
-            Number(page) || 1,
-            Number(perPage) || 10,
+            safePage,
+            safePerPage,
             searchType,
             keyword,
             category,
@@ -133,7 +156,7 @@ export class BoardController {
         name: "folder",
         required: false,
         example: "gallery",
-        description: "S3 저장 폴더명 (예: gallery, news)",
+        description: "S3 저장 폴더명 (예: gallery, news, notice)",
     })
     @ApiBody({
         schema: {
@@ -148,7 +171,11 @@ export class BoardController {
         },
     })
     @Post("upload")
-    @UseInterceptors(FileInterceptor("file"))
+    @UseInterceptors(
+        FileInterceptor("file", {
+            limits: { fileSize: MAX_UPLOAD_SIZE },
+        }),
+    )
     async uploadBoardImage(
         @Req() req: AuthRequest,
         @UploadedFile() file: MulterFile,
@@ -159,13 +186,14 @@ export class BoardController {
         if (!file) {
             throw new BadRequestException("업로드할 이미지 파일이 없습니다.");
         }
-        if (!file.mimetype?.startsWith("image/")) {
+
+        const mimeType = file.mimetype ? file.mimetype : "";
+        if (!mimeType.startsWith("image/")) {
             throw new BadRequestException("이미지 파일만 업로드할 수 있습니다.");
         }
 
-        const result = await this.s3Service.uploadFile(file, folder);
+        const safeFolder = ALLOWED_FOLDERS.has(folder) ? folder : "gallery";
+        const result = await this.s3Service.uploadFile(file, safeFolder);
         return new ApiResponse(true, "이미지 업로드가 완료되었습니다.", result);
     }
-
-
 }
