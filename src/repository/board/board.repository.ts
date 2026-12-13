@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../service/prisma/prisma.service.js";
-import { BoardCreateDTO, ScheduleCreateDTO, UpdateBoardDto } from "../../domain/dto/board.dto.js";
+import { BoardCreateDTO, UpdateBoardDto } from "../../domain/dto/board.dto.js";
 import { BoardType } from "@prisma/client";
 
 @Injectable()
@@ -21,16 +21,6 @@ export class BoardRepository {
                 category: boardCreateDTO.category || null,
                 fileUrl: boardCreateDTO.fileUrl || null,
                 thumbUrl: boardCreateDTO.thumbUrl || null,
-                memberId,
-            },
-        });
-    }
-
-    // 학사일정 생성
-    async saveSchedule(memberId: number, scheduleCreateDTO: ScheduleCreateDTO) {
-        return await this.prisma.academicSchedule.create({
-            data: {
-                ...scheduleCreateDTO,
                 memberId,
             },
         });

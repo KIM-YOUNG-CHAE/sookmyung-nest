@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,16 +8,15 @@ datasource db {
 }
 
 model Member {
-  id              Int      @id @default(autoincrement())
+  id              Int                @id @default(autoincrement())
   memberEmail     String
   memberName      String
   memberAge       Int?
   memberPhone     String?
-  memberCreatedAt DateTime @default(now())
-
-  socials AuthAccount[]
-  boards Board[]
-  schedules AcademicSchedule[]
+  memberCreatedAt DateTime           @default(now())
+  schedules       AcademicSchedule[]
+  socials         AuthAccount[]
+  boards          Board[]
 
   @@map("tbl_member")
 }
@@ -36,22 +29,8 @@ model AuthAccount {
   memberId         Int
   member           Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
+  @@index([memberId], map: "tbl_auth_account_memberId_fkey")
   @@map("tbl_auth_account")
-}
-
-enum AuthProvider {
-  LOCAL
-  GOOGLE
-  KAKAO
-  NAVER
-}
-
-
-enum BoardType {
-  NOTICE
-  NEWS
-  GALLERY
-  FAQ
 }
 
 model Board {
@@ -67,25 +46,41 @@ model Board {
   fileUrl       String?
   thumbUrl      String?
   memberId      Int
-  member        Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   viewCount     Int       @default(0)
+  member        Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
+  @@index([memberId], map: "tbl_board_memberId_fkey")
   @@map("tbl_board")
 }
 
 model AcademicSchedule {
-  id          Int      @id @default(autoincrement())
-  title       String
-  content     String?  @db.Text
-  startDate   String
-  endDate     String?
-  category    String?
-  memberId    Int
-  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String?  @db.Text
+  startDate String
+  endDate   String?
+  category  String?
+  memberId  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
+  @@index([memberId], map: "tbl_academic_schedule_memberId_fkey")
   @@map("tbl_academic_schedule")
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+  KAKAO
+  NAVER
+}
+
+enum BoardType {
+  NOTICE
+  NEWS
+  GALLERY
+  FAQ
 }

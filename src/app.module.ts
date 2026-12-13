@@ -5,6 +5,7 @@ import { MemberModule } from './module/member/member.module.js';
 import { CoreModule } from './module/core/core.module.js';
 import { AuthModule } from './module/auth/auth.module.js';
 import { BoardModule } from './module/board/board.module.js';
+import { ScheduleModule } from './module/schedule/schedule.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { BoardModule } from './module/board/board.module.js';
     MemberModule,
     AuthModule,
     BoardModule,
+    ScheduleModule,
   ],
   controllers: [],
   providers: [

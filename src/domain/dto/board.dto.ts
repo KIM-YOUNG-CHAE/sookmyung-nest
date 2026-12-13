@@ -3,11 +3,6 @@ import { ApiProperty } from "@nestjs/swagger";
 import { BoardType } from "@prisma/client";
 import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Min } from "class-validator";
 
-
-
-
-
-
 export class BoardCreateDTO {
   @ApiProperty({ example: "NOTICE", enum: BoardType, description: "게시판 유형" })
   @IsEnum(BoardType)
@@ -54,31 +49,6 @@ export class BoardCreateDTO {
   @IsString()
   @IsOptional()
   thumbUrl?: string;
-}
-
-export class ScheduleCreateDTO {
-  @ApiProperty({ example: "기말고사 기간", description: "학사일정 제목" })
-  @IsString()
-  title: string;
-
-  @ApiProperty({ example: "전공/교양 기말고사 일정", description: "일정 설명", required: false })
-  @IsString()
-  @IsOptional()
-  content?: string;
-
-  @ApiProperty({ example: "2026-12-10", description: "시작일" })
-  @IsString()
-  startDate: string;
-
-  @ApiProperty({ example: "2026-12-16", description: "종료일", required: false })
-  @IsString()
-  @IsOptional()
-  endDate?: string;
-
-  @ApiProperty({ example: "학사", description: "일정 구분", required: false })
-  @IsString()
-  @IsOptional()
-  category?: string;
 }
 
 export class UpdateBoardDto {

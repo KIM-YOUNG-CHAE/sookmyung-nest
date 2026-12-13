@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { BoardRepository } from "../../repository/board/board.repository.js";
-import { BoardCreateDTO, ScheduleCreateDTO, UpdateBoardDto } from "../../domain/dto/board.dto.js";
+import { BoardCreateDTO, UpdateBoardDto } from "../../domain/dto/board.dto.js";
 import BoardException from "../../exception/board.exception.js";
 import { MemberRepository } from "../../repository/member/member.repository.js";
 import { S3Service } from "../s3/s3.service.js";
@@ -29,20 +29,6 @@ export class BoardService {
             ...boardCreateDTO,
             writer: foundMember.memberName,
         });
-    }
-
-    // 학사일정 작성
-    async createSchedule(memberId: number, scheduleCreateDTO: ScheduleCreateDTO) {
-        const foundMember = await this.memberRepository.findMemberById(memberId);
-        if (!foundMember) {
-            throw new BoardException("작성자 회원 정보를 찾을 수 없습니다.");
-        }
-
-        if (!scheduleCreateDTO.title?.trim() || !scheduleCreateDTO.startDate?.trim()) {
-            throw new BoardException("일정 제목과 시작일을 입력해주세요.");
-        }
-
-        return await this.boardRepository.saveSchedule(memberId, scheduleCreateDTO);
     }
 
     // 목록 조회

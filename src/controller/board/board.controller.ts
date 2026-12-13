@@ -18,7 +18,7 @@ import { ApiBody, ApiConsumes, ApiOperation, ApiQuery } from "@nestjs/swagger";
 import type { AuthRequest } from "../../type/auth.type.js";
 import { JwtTokenService } from "../../service/jwt/jwtToken.service.js";
 import { BoardService } from "../../service/board/board.service.js";
-import { BoardCreateDTO, ScheduleCreateDTO, UpdateBoardDto } from "../../domain/dto/board.dto.js";
+import { BoardCreateDTO, UpdateBoardDto } from "../../domain/dto/board.dto.js";
 import { ApiResponse } from "../../common/dto/api-response.dto.js";
 import { BoardType } from "@prisma/client";
 import { S3Service } from "../../service/s3/s3.service.js";
@@ -57,18 +57,6 @@ export class BoardController {
         const memberId = await this.getMemberIdFromRequest(req);
         const created = await this.boardService.createBoard(memberId, boardCreateDTO);
         return new ApiResponse(true, "게시글이 등록되었습니다.", created);
-    }
-
-    // POST http://localhost:10000/boards/schedules
-    @ApiOperation({ summary: "학사일정 작성" })
-    @Post("schedules")
-    async createSchedule(
-        @Req() req: AuthRequest,
-        @Body() scheduleCreateDTO: ScheduleCreateDTO,
-    ) {
-        const memberId = await this.getMemberIdFromRequest(req);
-        const created = await this.boardService.createSchedule(memberId, scheduleCreateDTO);
-        return new ApiResponse(true, "학사일정이 등록되었습니다.", created);
     }
 
     // 게시글 목록 조회
